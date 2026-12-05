@@ -30,16 +30,93 @@ abstract class Item {
 ' TODO: add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
 
+class Book {
+  - loanPeriodDays : int
+  - onLoan : boolean
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+}
+
+class DVD {
+  - loanPeriodDays : int
+  - onLoan : boolean
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+}
+
 ' TODO: reference-only items cannot be borrowed at all. Decide how to say that
 '       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
 '       only some items realize?
 
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+}
+
+class ReferenceItem {
+}
+
 ' TODO: add Member and Librarian. What do they have in common? Add the common
 '       supertype if you think one is warranted.
+
+abstract class LibraryUser {
+  - name : String
+  + getName() : String
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + login(memberNumber : String) : boolean
+  + borrowItem(item : Borrowable) : void
+  + placeHold(item : Borrowable) : Hold
+  + getLateFee() : double
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : List<Item>
+  - holds : List<Hold>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+  + addHold(hold : Hold) : void
+}
 
 ' TODO: add whatever represents a hold, and connect it to the classes that need
 '       to know about it.
 
+class Hold {
+  - item : Borrowable
+  - member : Member
+  + getItem() : Borrowable
+  + getMember() : Member
+}
+
 ' TODO: add the arrows between all of your types.
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+LibraryUser <|-- Member
+LibraryUser <|-- Librarian
+Catalogue "1" o-- "*" Item
+Catalogue "1" o-- "*" Hold
+Member "1" -- "*" Hold
+Hold "*" --> "1" Borrowable
+Librarian --> Catalogue
+Librarian --> Member
 
 @enduml
